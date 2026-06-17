@@ -119,6 +119,10 @@ function formatDate(iso: string): string {
                     >
                         <div class="flex items-center gap-2 text-xs text-muted-foreground">
                             <span class="font-mono">Chunk #{{ chunk.chunk_index + 1 }}</span>
+                            <template v-if="chunk.page_number !== null">
+                                <span>·</span>
+                                <span>Page {{ chunk.page_number }}</span>
+                            </template>
                             <span>·</span>
                             <span>{{ chunk.word_count }} words</span>
                         </div>

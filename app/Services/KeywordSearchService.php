@@ -46,13 +46,14 @@ class KeywordSearchService
 
         return $chunks
             ->map(fn (DocumentChunk $chunk) => [
-                'chunk_id' => $chunk->id,
-                'document_id' => $chunk->document_id,
-                'document_title' => $chunk->document->title,
+                'chunk_id'          => $chunk->id,
+                'document_id'       => $chunk->document_id,
+                'document_title'    => $chunk->document->title,
                 'document_filename' => $chunk->document->original_filename,
-                'chunk_index' => $chunk->chunk_index,
-                'content' => $chunk->content,
-                'score' => $this->score($chunk->content, $terms),
+                'chunk_index'       => $chunk->chunk_index,
+                'content'           => $chunk->content,
+                'score'             => $this->score($chunk->content, $terms),
+                'page_number'       => $chunk->page_number,
             ])
             ->sortByDesc('score')
             ->take($limit)

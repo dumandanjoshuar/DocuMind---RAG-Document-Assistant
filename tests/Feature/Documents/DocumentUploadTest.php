@@ -56,15 +56,34 @@ test('authenticated user can upload a txt file', function () {
     Queue::assertPushed(ProcessDocumentJob::class);
 });
 
-test('upload is rejected for non-txt files', function () {
+test('upload is rejected for unsupported file types', function () {
     $user = User::factory()->create();
-    $file = UploadedFile::fake()->create('document.pdf', 100, 'application/pdf');
+    $file = UploadedFile::fake()->create('document.docx', 100, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 
     $this->actingAs($user)
         ->post(route('documents.store'), ['file' => $file])
         ->assertSessionHasErrors('file');
 
     expect(Document::count())->toBe(0);
+});
+
+test('authenticated user can upload a pdf file', function () {
+    $user = User::factory()->create();
+    $file = UploadedFile::fake()->create('report.pdf', 50, 'application/pdf');
+
+    $this->actingAs($user)
+        ->post(route('documents.store'), ['file' => $file])
+        ->assertRedirect(route('documents.index'));
+
+    $document = Document::first();
+
+    expect($document)->not->toBeNull()
+        ->and($document->user_id)->toBe($user->id)
+        ->and($document->original_filename)->toBe('report.pdf')
+        ->and($document->mime_type)->toBe('application/pdf')
+        ->and($document->status)->toBe(DocumentStatus::Pending);
+
+    Queue::assertPushed(ProcessDocumentJob::class);
 });
 
 test('upload is rejected when no file is provided', function () {

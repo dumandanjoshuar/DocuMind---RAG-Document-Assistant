@@ -12,11 +12,13 @@ class DocumentChunk extends Model
         'chunk_index',
         'content',
         'word_count',
+        'page_number',
     ];
 
     protected $casts = [
         'chunk_index' => 'integer',
-        'word_count' => 'integer',
+        'word_count'  => 'integer',
+        'page_number' => 'integer',
     ];
 
     public function document(): BelongsTo

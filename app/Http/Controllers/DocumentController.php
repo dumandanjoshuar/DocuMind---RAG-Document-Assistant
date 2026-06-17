@@ -58,6 +58,18 @@ class DocumentController extends Controller
         return to_route('documents.index');
     }
 
+    public function destroy(Request $request, Document $document): RedirectResponse
+    {
+        abort_if($document->user_id !== $request->user()->id, 403);
+
+        Storage::disk('local')->delete($document->storage_path);
+        $document->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Document deleted.']);
+
+        return to_route('documents.index');
+    }
+
     public function show(Request $request, Document $document): Response
     {
         abort_if($document->user_id !== $request->user()->id, 403);
@@ -65,10 +77,11 @@ class DocumentController extends Controller
         $chunks = $document->chunks()
             ->paginate(50)
             ->through(fn ($chunk) => [
-                'id' => $chunk->id,
+                'id'          => $chunk->id,
                 'chunk_index' => $chunk->chunk_index,
-                'content' => $chunk->content,
-                'word_count' => $chunk->word_count,
+                'content'     => $chunk->content,
+                'word_count'  => $chunk->word_count,
+                'page_number' => $chunk->page_number,
             ]);
 
         return Inertia::render('documents/Show', [

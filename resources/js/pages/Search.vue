@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { Search as SearchIcon } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { search } from '@/routes';
@@ -84,9 +85,13 @@ function highlight(text: string, query: string): string {
         <!-- Results -->
         <div v-if="query !== ''">
             <!-- No results -->
-            <p v-if="results.length === 0" class="text-sm text-muted-foreground">
-                No chunks matched <strong>"{{ query }}"</strong>. Try different keywords.
-            </p>
+            <Card v-if="results.length === 0" class="border-dashed">
+                <CardContent class="flex flex-col items-center gap-2 py-10 text-center">
+                    <SearchIcon class="h-8 w-8 text-muted-foreground/50" />
+                    <p class="text-sm font-medium text-muted-foreground">No results for <strong>"{{ query }}"</strong></p>
+                    <p class="text-xs text-muted-foreground">Try different keywords or check your spelling.</p>
+                </CardContent>
+            </Card>
 
             <template v-else>
                 <p class="mb-3 text-sm text-muted-foreground">
@@ -95,41 +100,51 @@ function highlight(text: string, query: string): string {
                 </p>
 
                 <div class="flex flex-col gap-3">
-                    <Card v-for="result in results" :key="result.chunk_id">
-                        <CardContent class="pt-4">
-                            <!-- Result header -->
-                            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 text-sm">
-                                    <Link
-                                        :href="documentsShow(result.document_id)"
-                                        class="font-semibold text-primary hover:underline"
-                                    >
-                                        {{ result.document_title }}
-                                    </Link>
-                                    <span class="text-muted-foreground">·</span>
-                                    <span class="text-muted-foreground">{{ result.document_filename }}</span>
-                                    <span class="text-muted-foreground">·</span>
-                                    <span class="text-muted-foreground">Chunk #{{ result.chunk_index + 1 }}</span>
+                    <Card v-for="result in results" :key="result.chunk_id" class="overflow-hidden">
+                        <div class="flex">
+                            <div class="w-1 shrink-0 bg-primary" />
+                            <CardContent class="flex-1 pt-4">
+                                <!-- Result header -->
+                                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5 text-sm">
+                                        <Link
+                                            :href="documentsShow(result.document_id)"
+                                            class="font-semibold text-primary hover:underline"
+                                        >
+                                            {{ result.document_title }}
+                                        </Link>
+                                        <span class="text-muted-foreground">·</span>
+                                        <span class="text-muted-foreground">{{ result.document_filename }}</span>
+                                        <span class="text-muted-foreground">·</span>
+                                        <span class="text-muted-foreground">Chunk #{{ result.chunk_index + 1 }}</span>
+                                        <template v-if="result.page_number !== null">
+                                            <span class="text-muted-foreground">·</span>
+                                            <span class="text-muted-foreground">Page {{ result.page_number }}</span>
+                                        </template>
+                                    </div>
+                                    <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+                                        score {{ result.score.toFixed(4) }}
+                                    </span>
                                 </div>
-                                <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
-                                    score {{ result.score.toFixed(4) }}
-                                </span>
-                            </div>
 
-                            <!-- Chunk content with highlights -->
-                            <p
-                                class="whitespace-pre-wrap text-sm leading-relaxed"
-                                v-html="highlight(result.content, query)"
-                            />
-                        </CardContent>
+                                <!-- Chunk content with highlights -->
+                                <p
+                                    class="whitespace-pre-wrap text-sm leading-relaxed"
+                                    v-html="highlight(result.content, query)"
+                                />
+                            </CardContent>
+                        </div>
                     </Card>
                 </div>
             </template>
         </div>
 
         <!-- Empty state (no query yet) -->
-        <p v-else class="text-sm text-muted-foreground">
-            Enter a query above to search your documents.
-        </p>
+        <Card v-else class="border-dashed">
+            <CardContent class="flex flex-col items-center gap-2 py-10 text-center">
+                <SearchIcon class="h-8 w-8 text-muted-foreground/50" />
+                <p class="text-sm font-medium text-muted-foreground">Enter keywords above to search your documents.</p>
+            </CardContent>
+        </Card>
     </div>
 </template>

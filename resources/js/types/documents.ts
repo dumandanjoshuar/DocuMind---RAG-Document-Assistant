@@ -36,6 +36,7 @@ export interface DocumentChunk {
     chunk_index: number;
     content: string;
     word_count: number;
+    page_number: number | null;
 }
 
 export interface SearchResult {
@@ -46,4 +47,14 @@ export interface SearchResult {
     chunk_index: number;
     content: string;
     score: number;
+    page_number: number | null;
+}
+
+export interface DashboardStats {
+    total_documents: number;
+    completed_count: number;
+    processing_count: number;
+    failed_count: number;
+    total_chunks: number;
+    recent_documents: Pick<Document, 'id' | 'title' | 'original_filename' | 'status' | 'chunk_count' | 'size' | 'created_at'>[];
 }
