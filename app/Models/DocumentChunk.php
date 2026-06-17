@@ -13,6 +13,7 @@ class DocumentChunk extends Model
         'content',
         'word_count',
         'page_number',
+        'embedding',
     ];
 
     protected $casts = [

@@ -8,7 +8,8 @@ use App\Models\User;
 class RagAnswerService
 {
     public function __construct(
-        private KeywordSearchService $search,
+        private KeywordSearchService $keywordSearch,
+        private SemanticSearchService $semanticSearch,
         private AiProviderInterface $ai,
     ) {}
 
@@ -17,7 +18,7 @@ class RagAnswerService
      */
     public function answer(User $user, string $question): array
     {
-        $chunks = $this->search->search($user, $question, 5);
+        $chunks = $this->retrieve($user, $question);
 
         if (empty($chunks)) {
             return [
@@ -33,6 +34,26 @@ class RagAnswerService
             'answer'  => $answer,
             'sources' => $chunks,
         ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function retrieve(User $user, string $question): array
+    {
+        if ($this->semanticSearch->hasEmbeddedChunks($user)) {
+            try {
+                $results = $this->semanticSearch->search($user, $question, 5);
+
+                if (! empty($results)) {
+                    return $results;
+                }
+            } catch (\RuntimeException) {
+                // Ollama embedding unavailable — fall through to keyword search
+            }
+        }
+
+        return $this->keywordSearch->search($user, $question, 5);
     }
 
     /**

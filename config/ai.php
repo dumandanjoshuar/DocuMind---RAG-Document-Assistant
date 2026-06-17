@@ -9,4 +9,8 @@ return [
         'model'    => env('OLLAMA_CHAT_MODEL', 'llama3.2:3b'),
     ],
 
+    'embedding' => [
+        'model' => env('OLLAMA_EMBEDDING_MODEL', 'nomic-embed-text'),
+    ],
+
 ];

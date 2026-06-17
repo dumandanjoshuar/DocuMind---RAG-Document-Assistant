@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Cpu } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { index as documentsIndex } from '@/routes/documents';
+import { embeddings as embeddingsRoute, index as documentsIndex } from '@/routes/documents';
 import type { Document, DocumentChunk, Paginator } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     document: Document;
     chunks: Paginator<DocumentChunk>;
 }>();
@@ -46,6 +48,16 @@ function formatDate(iso: string): string {
         minute: '2-digit',
     });
 }
+
+const embeddingForm = useForm({});
+
+function generateEmbeddings() {
+    embeddingForm.post(embeddingsRoute(props.document.id).url);
+}
+
+const chunkCount = props.document.chunk_count ?? 0;
+const embeddedCount = props.document.embedded_count ?? 0;
+const needsEmbeddings = props.document.status === 'completed' && chunkCount > 0 && embeddedCount < chunkCount;
 </script>
 
 <template>
@@ -75,7 +87,15 @@ function formatDate(iso: string): string {
                         <dt class="text-muted-foreground">Chunks</dt>
                         <dd class="font-medium">{{ document.chunk_count ?? '—' }}</dd>
                     </div>
-                    <div class="col-span-2">
+                    <div>
+                        <dt class="text-muted-foreground">Embeddings</dt>
+                        <dd class="font-medium">
+                            <span v-if="chunkCount === 0">—</span>
+                            <span v-else-if="embeddedCount === chunkCount" class="text-green-600 dark:text-green-400">{{ embeddedCount }}/{{ chunkCount }}</span>
+                            <span v-else class="text-yellow-600 dark:text-yellow-400">{{ embeddedCount }}/{{ chunkCount }}</span>
+                        </dd>
+                    </div>
+                    <div>
                         <dt class="text-muted-foreground">Uploaded</dt>
                         <dd class="font-medium">{{ formatDate(document.created_at) }}</dd>
                     </div>
@@ -83,6 +103,23 @@ function formatDate(iso: string): string {
 
                 <div v-if="document.error_message" class="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
                     <span class="font-medium">Error:</span> {{ document.error_message }}
+                </div>
+
+                <!-- Embedding generation prompt -->
+                <div v-if="needsEmbeddings" class="mt-4 flex items-center justify-between gap-4 rounded-md border border-yellow-200 bg-yellow-50 p-3 dark:border-yellow-900/50 dark:bg-yellow-950/30">
+                    <div class="flex items-center gap-2 text-sm text-yellow-800 dark:text-yellow-300">
+                        <Cpu class="size-4 shrink-0" />
+                        <span>{{ embeddedCount }} of {{ chunkCount }} chunks have semantic embeddings. Generate them for better AI answers.</span>
+                    </div>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        :disabled="embeddingForm.processing"
+                        class="shrink-0"
+                        @click="generateEmbeddings"
+                    >
+                        {{ embeddingForm.processing ? 'Queuing…' : 'Generate Embeddings' }}
+                    </Button>
                 </div>
             </CardContent>
         </Card>

@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Contracts\AiProviderInterface;
+use App\Contracts\EmbeddingProviderInterface;
+use App\Services\OllamaEmbeddingService;
 use App\Services\OllamaProvider;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -20,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AiProviderInterface::class, fn () => new OllamaProvider(
             config('ai.ollama.base_url'),
             config('ai.ollama.model'),
+        ));
+
+        $this->app->bind(EmbeddingProviderInterface::class, fn () => new OllamaEmbeddingService(
+            config('ai.ollama.base_url'),
+            config('ai.embedding.model'),
         ));
     }
 

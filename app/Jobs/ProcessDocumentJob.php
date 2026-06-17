@@ -65,6 +65,8 @@ class ProcessDocumentJob implements ShouldQueue
             $document->status      = DocumentStatus::Completed;
             $document->chunk_count = count($rows);
             $document->save();
+
+            GenerateDocumentEmbeddingsJob::dispatch($document);
         } catch (Throwable $e) {
             $document->status        = DocumentStatus::Failed;
             $document->error_message = $e->getMessage();

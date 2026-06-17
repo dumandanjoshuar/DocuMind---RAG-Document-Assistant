@@ -14,6 +14,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('documents', DocumentController::class)
         ->only(['index', 'store', 'show', 'destroy']);
 
+    Route::post('documents/{document}/embeddings', [DocumentController::class, 'generateEmbeddings'])
+        ->name('documents.embeddings');
+
     Route::get('search', SearchController::class)->name('search');
 
     Route::get('ask', [AskController::class, 'create'])->name('ask');

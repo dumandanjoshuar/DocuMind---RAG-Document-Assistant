@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\DocumentStatus;
 use App\Http\Requests\StoreDocumentRequest;
+use App\Jobs\GenerateDocumentEmbeddingsJob;
 use App\Jobs\ProcessDocumentJob;
 use App\Models\Document;
 use Illuminate\Http\RedirectResponse;
@@ -86,16 +87,28 @@ class DocumentController extends Controller
 
         return Inertia::render('documents/Show', [
             'document' => [
-                'id' => $document->id,
-                'title' => $document->title,
+                'id'                => $document->id,
+                'title'             => $document->title,
                 'original_filename' => $document->original_filename,
-                'status' => $document->status->value,
-                'chunk_count' => $document->chunk_count,
-                'size' => $document->size,
-                'created_at' => $document->created_at->toISOString(),
-                'error_message' => $document->error_message,
+                'status'            => $document->status->value,
+                'chunk_count'       => $document->chunk_count,
+                'embedded_count'    => $document->chunks()->whereNotNull('embedding')->count(),
+                'size'              => $document->size,
+                'created_at'        => $document->created_at->toISOString(),
+                'error_message'     => $document->error_message,
             ],
             'chunks' => $chunks,
         ]);
+    }
+
+    public function generateEmbeddings(Request $request, Document $document): RedirectResponse
+    {
+        abort_if($document->user_id !== $request->user()->id, 403);
+
+        GenerateDocumentEmbeddingsJob::dispatch($document);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Embedding generation queued.']);
+
+        return to_route('documents.show', $document);
     }
 }

@@ -25,6 +25,7 @@ export interface Document {
     original_filename: string;
     status: DocumentStatus;
     chunk_count: number | null;
+    embedded_count?: number;
     size: number;
     created_at: string;
     error_message: string | null;

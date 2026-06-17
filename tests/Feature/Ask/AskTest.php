@@ -174,6 +174,73 @@ test('ollama failure returns error prop with null answer', function () {
         );
 });
 
+test('ask uses semantic search when embedded chunks exist', function () {
+    Http::fake([
+        '*/api/embeddings' => Http::response(['embedding' => array_fill(0, 4, 1.0)], 200),
+        '*/api/chat'       => Http::response(['message' => ['role' => 'assistant', 'content' => 'Semantic answer.']], 200),
+    ]);
+
+    $user  = User::factory()->create();
+    $doc   = makeCompletedDocumentForAsk($user);
+    $chunk = addChunkForAsk($doc, 'The quick brown fox.', 0);
+
+    // Matching embedding: high similarity to the query vector [1,1,1,1]
+    $chunk->embedding = json_encode([1.0, 1.0, 1.0, 1.0]);
+    $chunk->save();
+
+    $this->actingAs($user)
+        ->post(route('ask.answer'), ['question' => 'What does the fox do?'])
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Ask')
+            ->where('error', null)
+            ->has('sources', 1)
+            ->where('sources.0.chunk_id', $chunk->id)
+        );
+});
+
+test('ask falls back to keyword search when no embedded chunks exist', function () {
+    fakeOllamaOk('Keyword answer.');
+
+    $user  = User::factory()->create();
+    $doc   = makeCompletedDocumentForAsk($user);
+    $chunk = addChunkForAsk($doc, 'The quick brown fox jumps over the lazy dog.', 0);
+    // No embedding on chunk — keyword search should be used
+
+    $this->actingAs($user)
+        ->post(route('ask.answer'), ['question' => 'What does the fox do?'])
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('error', null)
+            ->has('sources', 1)
+            ->where('sources.0.chunk_id', $chunk->id)
+        );
+});
+
+test('ask falls back to keyword search when semantic search throws RuntimeException', function () {
+    // Embedding endpoint fails, chat succeeds
+    Http::fake([
+        '*/api/embeddings' => Http::response('Connection refused', 500),
+        '*/api/chat'       => Http::response(['message' => ['role' => 'assistant', 'content' => 'Fallback answer.']], 200),
+    ]);
+
+    $user  = User::factory()->create();
+    $doc   = makeCompletedDocumentForAsk($user);
+    $chunk = addChunkForAsk($doc, 'The quick brown fox jumps over the lazy dog.', 0);
+
+    // Give the chunk an embedding so hasEmbeddedChunks() returns true
+    $chunk->embedding = json_encode([1.0, 0.0]);
+    $chunk->save();
+
+    $this->actingAs($user)
+        ->post(route('ask.answer'), ['question' => 'What does the fox do?'])
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('error', null)
+            ->has('sources', 1)
+        );
+});
+
 test('user cannot see another users chunks as sources', function () {
     fakeOllamaOk('Some answer.');
 
