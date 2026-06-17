@@ -1,0 +1,68 @@
+Acme Corp — Q3 2025 Internal Product Report
+
+Prepared by: Product Team
+Date: October 1, 2025
+
+---
+
+Executive Summary
+
+Acme Corp's Q3 2025 was defined by two major initiatives: the rollout of the Orion platform upgrade and the initial launch of the Aurora customer portal. Both projects shipped on schedule, though Aurora encountered post-launch performance issues that required a hotfix in week 11.
+
+Total active users grew 18% quarter-over-quarter, reaching 42,300 registered accounts. Monthly recurring revenue (MRR) increased from $310,000 to $367,000, driven primarily by upsells of the Pro tier following Orion's new collaboration features.
+
+---
+
+Orion Platform — Key Updates
+
+The Orion 3.0 release introduced three major capabilities:
+
+1. Real-time collaboration: Up to 20 users can now edit a project simultaneously. Early adoption is strong — 34% of Pro accounts used the feature within the first two weeks.
+
+2. Automated reporting: Scheduled PDF exports were the most-requested feature in the H1 survey. The Q3 release ships weekly, monthly, and custom-interval schedules. Report generation averages 4.2 seconds for datasets under 50,000 rows.
+
+3. API v2: The new REST API supports OAuth 2.0 and introduces cursor-based pagination for large result sets. Deprecation of API v1 is scheduled for Q1 2026.
+
+Known issues: Two customers reported intermittent sync failures when collaborating across more than three time zones simultaneously. The engineering team identified the root cause as a clock skew issue in the conflict-resolution algorithm. A patch is scheduled for the week of October 14.
+
+---
+
+Aurora Customer Portal — Launch Summary
+
+Aurora launched September 8 to a beta cohort of 500 customers. The portal provides self-service access to invoices, usage dashboards, and support ticket history.
+
+Adoption exceeded expectations: 71% of invited customers logged in within the first week, compared to the 50% target. Net Promoter Score (NPS) for the portal is currently 62.
+
+Post-launch performance issues: On September 12, average page load time spiked to 8.4 seconds due to unindexed database queries in the invoice list endpoint. A hotfix was deployed September 13, reducing load time to 1.1 seconds. No data was lost and no customers were billed incorrectly.
+
+Planned Q4 improvements: bulk invoice download, CSV export of usage data, and a mobile-responsive redesign.
+
+---
+
+Support and Customer Success
+
+Support ticket volume increased 22% in Q3, consistent with the new feature launches. The most common ticket categories were:
+
+- Orion collaboration setup (31% of tickets)
+- Aurora portal login issues (24%)
+- API v2 migration questions (19%)
+- Billing inquiries (14%)
+- Other (12%)
+
+Average first-response time held at 3.1 hours against a 4-hour SLA target. Two P1 incidents were raised in Q3 — both resolved within the 2-hour P1 SLA.
+
+---
+
+Q4 Priorities
+
+1. Complete API v1 deprecation notice and migration guide
+2. Ship Aurora mobile redesign by end of November
+3. Resolve Orion time-zone sync bug (October 14 patch)
+4. Launch the referral program targeting Pro-tier customers
+5. Prepare infrastructure for Black Friday traffic (projected 3x normal load)
+
+---
+
+Contact
+
+Questions about this report should be directed to the Product Team at product@acmecorp.example.

@@ -1,11 +1,13 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/vue-starter-kit",
+    "name": "documind/rag-document-assistant",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "A local-first private document Q&A tool powered by Ollama.",
     "keywords": [
+        "rag",
+        "ollama",
         "laravel",
-        "framework"
+        "local-ai"
     ],
     "license": "MIT",
     "require": {
