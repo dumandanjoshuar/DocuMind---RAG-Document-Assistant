@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FileText, FolderGit2, LayoutGrid } from '@lucide/vue';
+import { BookOpen, FileText, FolderGit2, LayoutGrid, Search } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -14,7 +14,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { dashboard, search } from '@/routes';
 import { index as documentsIndex } from '@/routes/documents';
 import type { NavItem } from '@/types';
 
@@ -28,6 +28,11 @@ const mainNavItems: NavItem[] = [
         title: 'Documents',
         href: documentsIndex(),
         icon: FileText,
+    },
+    {
+        title: 'Search',
+        href: search(),
+        icon: Search,
     },
 ];
 

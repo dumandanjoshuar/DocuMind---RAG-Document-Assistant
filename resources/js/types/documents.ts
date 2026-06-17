@@ -37,3 +37,13 @@ export interface DocumentChunk {
     content: string;
     word_count: number;
 }
+
+export interface SearchResult {
+    chunk_id: number;
+    document_id: number;
+    document_title: string;
+    document_filename: string;
+    chunk_index: number;
+    content: string;
+    score: number;
+}
