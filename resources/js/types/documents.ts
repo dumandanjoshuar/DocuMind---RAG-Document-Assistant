@@ -1,0 +1,39 @@
+export type DocumentStatus = 'pending' | 'processing' | 'completed' | 'failed';
+
+export interface PaginatorLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+export interface Paginator<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    links: PaginatorLink[];
+    next_page_url: string | null;
+    prev_page_url: string | null;
+}
+
+export interface Document {
+    id: number;
+    title: string;
+    original_filename: string;
+    status: DocumentStatus;
+    chunk_count: number | null;
+    size: number;
+    created_at: string;
+    error_message: string | null;
+}
+
+export interface DocumentChunk {
+    id: number;
+    document_id: number;
+    chunk_index: number;
+    content: string;
+    word_count: number;
+}
