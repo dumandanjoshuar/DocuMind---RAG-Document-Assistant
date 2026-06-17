@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Contracts\AiProviderInterface;
+use App\Services\OllamaProvider;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(AiProviderInterface::class, fn () => new OllamaProvider(
+            config('ai.ollama.base_url'),
+            config('ai.ollama.model'),
+        ));
     }
 
     /**
